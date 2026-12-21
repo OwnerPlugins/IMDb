@@ -803,3 +803,15 @@ msgstr "Cast"
 
 msgid "Crew"
 msgstr "Troupe"
+
+#: ../ui.py
+msgid ""
+"No programme information (EPG) for this channel. Use MENU > Enter search."
+msgstr ""
+"Nessuna informazione sul programma (EPG) per questo canale. Usa MENU > "
+"Inserisci ricerca."
+
+#: ../ui.py
+#, python-format
+msgid "IMDb refused the request (HTTP %d)"
+msgstr "IMDb ha rifiutato la richiesta (HTTP %d)"

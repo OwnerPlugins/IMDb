@@ -780,3 +780,13 @@ msgstr ""
 
 msgid "Crew"
 msgstr ""
+
+#: ../ui.py
+msgid ""
+"No programme information (EPG) for this channel. Use MENU > Enter search."
+msgstr ""
+
+#: ../ui.py
+#, python-format
+msgid "IMDb refused the request (HTTP %d)"
+msgstr ""

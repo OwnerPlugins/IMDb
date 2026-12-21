@@ -751,3 +751,15 @@ msgstr "Elenco"
 
 msgid "Crew"
 msgstr "Equipa"
+
+#: ../ui.py
+msgid ""
+"No programme information (EPG) for this channel. Use MENU > Enter search."
+msgstr ""
+"Sem informação do programa (EPG) para este canal. Use MENU > Introduzir "
+"pesquisa."
+
+#: ../ui.py
+#, python-format
+msgid "IMDb refused the request (HTTP %d)"
+msgstr "O IMDb recusou o pedido (HTTP %d)"

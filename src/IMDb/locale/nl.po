@@ -755,3 +755,15 @@ msgstr "Cast"
 
 msgid "Crew"
 msgstr "Crew"
+
+#: ../ui.py
+msgid ""
+"No programme information (EPG) for this channel. Use MENU > Enter search."
+msgstr ""
+"Geen programma-informatie (EPG) voor dit kanaal. Gebruik MENU > Zoekopdracht"
+" invoeren."
+
+#: ../ui.py
+#, python-format
+msgid "IMDb refused the request (HTTP %d)"
+msgstr "IMDb heeft het verzoek geweigerd (HTTP %d)"

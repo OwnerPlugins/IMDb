@@ -2,7 +2,7 @@
 from json import dumps, loads
 from os import makedirs, remove
 from os.path import isdir, split, splitext
-from re import escape, sub
+from re import escape, match, search, sub
 from shutil import copy
 from time import strftime, strptime
 from urllib.parse import quote_plus
@@ -188,6 +188,26 @@ def arrow_actions(handlers, prio=-2, contexts=None):
 		return call
 	actions = {key: guarded(key, handler) for key, handler in handlers.items()}
 	return ActionMap(contexts or ARROW_CONTEXTS, actions, prio)
+
+
+def title_from_file(ref):
+	# Title from the file name of a local recording or film ("The.Matrix.1999.1080p.mkv" -> "The Matrix 1999").
+	# Streams (http, rtsp...) and live channels give nothing.
+	try:
+		path = ref and ref.getPath()
+	except Exception:
+		path = None
+	if not path or "://" in path:
+		return ""
+	root = splitext(path.rstrip("/").split("/")[-1])[0]
+	recording = match(r"^\d{8} \d{4} - .+? - (.+)$", root)  # enigma2 recordings: "YYYYMMDD HHMM - Channel - Title"
+	if recording:
+		root = recording.group(1)
+	name = sub(r"[\W_]+", " ", root).strip()
+	year = search(r"\b(19|20)\d{2}\b", name)  # Release names: keep the title and year, drop the tags after it.
+	if year and year.start() > 0:
+		name = name[:year.end()]
+	return clean_event_name(name)
 
 
 def clean_event_name(event_name):
@@ -1984,18 +2004,16 @@ query TitleReviewsRefine {
 			info = s and s.info()
 			event = info and info.getEvent(0)  # 0 = now, 1 = next
 			if event:
-				self.eventName = event.getEventName()
+				self.eventName = clean_event_name(event.getEventName())
 			else:
-				s = self.session.nav.getCurrentlyPlayingServiceReference()
-				if s:
-					self.eventName = s.toString()
-					self.eventName = self.eventName.split('/')
-					self.eventName = self.eventName[-1]
-					self.eventName = self.eventName.replace('.', ' ')
-					self.eventName = self.eventName.split('-')
-					self.eventName = self.eventName[0]
-					if self.eventName.endswith(' '):
-						self.eventName = self.eventName[:-1]
+				# Without EPG only a local file (recording, film on disk) has a usable name. A live or IPTV
+				# channel would only give its service reference or stream URL, which IMDb can't search.
+				self.eventName = title_from_file(self.session.nav.getCurrentlyPlayingServiceReference())
+			if not self.eventName:
+				message = _("No programme information (EPG) for this channel. Use MENU > Enter search.")
+				self["statusbar"].setText(message)
+				self["detailslabel"].setText(message)
+				return
 
 		if not search:
 			if self.localpath is not None:
@@ -2021,12 +2039,25 @@ query TitleReviewsRefine {
 		if self.isClosed:
 			return
 		self["statusbar"].setText(_("IMDb Download completed"))
+		status = getattr(response, "status_code", 200)
 		try:
 			data = loads(response.content.decode("utf8"))
 			searchresults = data["data"]["mainSearch"]["edges"]
 		except Exception as e:
-			self["detailslabel"].setText(_("IMDb query failed!"))
-			print("[IMDB] GraphQL search parse failed:", str(e), "payload=", response.content[:500])
+			# Log what was searched and what came back.
+			print("[IMDB] GraphQL search parse failed:", str(e), "status=", status, "term=", repr(self.eventName), "payload=", response.content[:500])
+			if status != 200:
+				message = _("IMDb refused the request (HTTP %d)") % status
+			else:
+				message = _("IMDb query failed!")
+				try:
+					errors = loads(response.content.decode("utf8")).get("errors") or []
+					if errors and errors[0].get("message"):
+						message += " " + errors[0]["message"][:120]
+				except Exception:
+					pass  # Not JSON: keep the generic message.
+			self["detailslabel"].setText(message)
+			self["statusbar"].setText(message)
 			return
 
 		self.resultlist = []

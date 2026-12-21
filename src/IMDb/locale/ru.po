@@ -757,3 +757,15 @@ msgstr "Актёры"
 
 msgid "Crew"
 msgstr "Съёмочная группа"
+
+#: ../ui.py
+msgid ""
+"No programme information (EPG) for this channel. Use MENU > Enter search."
+msgstr ""
+"Нет информации о программе (EPG) для этого канала. Используйте MENU > Ввести"
+" поиск."
+
+#: ../ui.py
+#, python-format
+msgid "IMDb refused the request (HTTP %d)"
+msgstr "IMDb отклонил запрос (HTTP %d)"
